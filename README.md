@@ -43,7 +43,8 @@ SolarDry_Project/
 │       └── SolarDry_ESP8266.ino              # Production NodeMCU + DHT11 + Relay + ThingSpeak
 └── simulation/
     └── tinkercad/
-        ├── SolarDry_Tinkercad_Uno.ino        # Tinkercad Arduino Uno simulation sketch
+        ├── SolarDry_Tinkercad_Uno/
+        │   └── SolarDry_Tinkercad_Uno.ino    # Tinkercad Arduino Uno simulation sketch
         └── Tinkercad_Setup_Guide.md          # Step-by-step Tinkercad wiring guide
 ```
 
