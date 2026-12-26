@@ -4,7 +4,7 @@
 **Team 10:** Leonhard Euler (`CSE-D`)  
 **Faculty Guide:** Harsha T R  
 
-![SolarDry Concept](assets/SolarDry_Slide1_AI_Concept.jpg)
+![SolarDry Concept](SolarDry_Slide1_AI_Concept.jpg)
 
 ---
 
@@ -27,32 +27,19 @@ Home-based agarbatti artisans dry freshly rolled sticks outdoors on mats/trays. 
 
 ---
 
-## Repository Structure
-
-```text
-SolarDry_Project/
-├── README.md
-├── .gitignore
-├── assets/
-│   ├── SolarDry_Slide1_AI_Concept.jpg        # Slide 1 hero product illustration
-│   └── SolarDry_Wiring_Diagram.png           # NodeMCU + Tinkercad pin reference
-├── docs/
-│   └── One_Pager_Draft_5_Stages.md           # 5-stage One-Pager text & logo checklist
-├── firmware/
-│   └── SolarDry_ESP8266/
-│       └── SolarDry_ESP8266.ino              # Production NodeMCU + DHT11 + Relay + ThingSpeak
-└── simulation/
-    └── tinkercad/
-        ├── SolarDry_Tinkercad_Uno/
-        │   └── SolarDry_Tinkercad_Uno.ino    # Tinkercad Arduino Uno simulation sketch
-        └── Tinkercad_Setup_Guide.md          # Step-by-step Tinkercad wiring guide
-```
+## Files in This Project
+* **`SolarDry_ESP8266.ino`** — Production NodeMCU (`ESP8266`) + `DHT11` + `5V Relay` + `Red/Green LEDs` + `SPST Switch` + ThingSpeak (`3593664`) firmware
+* **`SolarDry_Tinkercad_Uno.ino`** — Tinkercad Arduino Uno simulation sketch (`TMP36` + Potentiometer humidity sim)
+* **`Tinkercad_Setup_Guide.md`** — Step-by-step Tinkercad wiring guide
+* **`SolarDry_Wiring_Diagram.png`** — NodeMCU & Tinkercad pin reference diagram
+* **`SolarDry_Slide1_AI_Concept.jpg`** — Slide 1 hero product illustration
+* **`One_Pager_Draft_5_Stages.md`** — 5-stage One-Pager writeup & logo checklist
 
 ---
 
 ## Wiring & Architecture
 
-![SolarDry Wiring Diagram](assets/SolarDry_Wiring_Diagram.png)
+![SolarDry Wiring Diagram](SolarDry_Wiring_Diagram.png)
 
 | Component | ESP8266 (NodeMCU) Pin | Tinkercad Uno Equivalent | Purpose |
 |---|---|---|---|
@@ -69,7 +56,7 @@ SolarDry_Project/
 ---
 
 ## Flashing Production Firmware
-1. Open [firmware/SolarDry_ESP8266/SolarDry_ESP8266.ino](firmware/SolarDry_ESP8266/SolarDry_ESP8266.ino) in Arduino IDE.
+1. Open [SolarDry_ESP8266.ino](./SolarDry_ESP8266.ino) in Arduino IDE.
 2. Install libraries: **DHT sensor library** (Adafruit) and **ThingSpeak** (MathWorks).
 3. Select **Board:** `NodeMCU 1.0 (ESP-12E Module)`.
 4. Update `WIFI_SSID` / `WIFI_PASSWORD` if demonstrating outside ComedKares Hub (`learning center-1_2.4g`) — e.g., switch to your phone's 2.4 GHz hotspot for RNSIT Demo-Day.
