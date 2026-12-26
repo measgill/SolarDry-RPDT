@@ -4,7 +4,7 @@
 **Team 10:** Leonhard Euler (`CSE-D`)  
 **Faculty Guide:** Harsha T R  
 
-![SolarDry Concept](SolarDry_Slide1_AI_Concept.jpg)
+![SolarDry Concept|700](SolarDry_Slide1_AI_Concept.jpg)
 
 ---
 
@@ -31,9 +31,15 @@ Home-based agarbatti artisans dry freshly rolled sticks outdoors on mats/trays. 
 * **`SolarDry_ESP8266.ino`** — Production NodeMCU (`ESP8266`) + `DHT11` + `5V Relay` + `Red/Green LEDs` + `SPST Switch` + ThingSpeak (`3593664`) firmware
 * **`SolarDry_Tinkercad_Uno.ino`** — Tinkercad Arduino Uno simulation sketch (`TMP36` + Potentiometer humidity sim)
 * **`Tinkercad_Setup_Guide.md`** — Step-by-step Tinkercad wiring guide
+* **`SolarDry_Tinkercad_Screenshot.png`** — Verified live Tinkercad circuit simulation screenshot
 * **`SolarDry_Wiring_Diagram.png`** — NodeMCU & Tinkercad pin reference diagram
 * **`SolarDry_Slide1_AI_Concept.jpg`** — Slide 1 hero product illustration
 * **`One_Pager_Draft_5_Stages.md`** — 5-stage One-Pager writeup & logo checklist
+
+### Live Tinkercad Simulation
+* **Tinkercad Share Link:** [Open SolarDry Circuit in Tinkercad](https://www.tinkercad.com/things/1FNrBPXDZAh/editel?returnTo=%2Fdashboard&sharecode=BFrpZjcJRrGJKDbTLE7P7Yqsm3yr_SqoyuMBFRX1fmM)
+
+![SolarDry Tinkercad Circuit](SolarDry_Tinkercad_Screenshot.png)
 
 ---
 
