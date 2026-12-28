@@ -33,6 +33,8 @@ Home-based agarbatti artisans dry freshly rolled sticks outdoors on mats/trays. 
 * **`Tinkercad_Setup_Guide.md`** — Step-by-step Tinkercad wiring guide
 * **`SolarDry_Tinkercad_Screenshot.png`** — Verified live Tinkercad circuit simulation screenshot
 * **`SolarDry_Wiring_Diagram.png`** — NodeMCU & Tinkercad pin reference diagram
+* **`SolarDry_Cabinet_Assembly_Diagram.png`** — Physical box cutout & mechanical assembly figure
+* **`SolarDry_Physical_Wiring_Figure.png`** — Bench wiring figure (ESP8266 + Relay Module + Diode-safe Solar/Battery)
 * **`SolarDry_Slide1_AI_Concept.jpg`** — Slide 1 hero product illustration
 * **`One_Pager_Draft_5_Stages.md`** — 5-stage One-Pager writeup & logo checklist
 
