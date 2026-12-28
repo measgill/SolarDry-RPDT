@@ -28,7 +28,9 @@ Home-based agarbatti artisans dry freshly rolled sticks outdoors on mats/trays. 
 ---
 
 ## Files in This Project
-* **`SolarDry_ESP8266.ino`** — Production NodeMCU (`ESP8266`) + `DHT11` + `5V Relay` + `Red/Green LEDs` + `SPST Switch` + ThingSpeak (`3593664`) firmware
+* **`SolarDry_Arduino_Uno_DHT11.ino`** — Arduino Uno R3 + real `DHT11` + `10kΩ` pot + `5V Relay` + `Red/Green LEDs` + `SPST` firmware
+* **`SolarDry_Assembly_and_Uno_Wiring_Guide.pdf`** — Printable 2-page step-by-step acrylic gluing & Uno wiring guide
+* **`SolarDry_ESP8266.ino`** — NodeMCU (`ESP8266`) + `DHT11` + `5V Relay` + `Red/Green LEDs` + `SPST Switch` + ThingSpeak (`3593664`) firmware
 * **`SolarDry_Tinkercad_Uno.ino`** — Tinkercad Arduino Uno simulation sketch (`TMP36` + Potentiometer humidity sim)
 * **`Tinkercad_Setup_Guide.md`** — Step-by-step Tinkercad wiring guide
 * **`SolarDry_Tinkercad_Screenshot.png`** — Verified live Tinkercad circuit simulation screenshot
