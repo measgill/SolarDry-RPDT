@@ -50,7 +50,8 @@ Home-based agarbatti artisans dry freshly rolled sticks outdoors on mats/trays. 
 * **`One_Pager_Draft_5_Stages.md`** — 5-stage One-Pager writeup & logo checklist
 
 ### Live Tinkercad Simulation
-* **Tinkercad Share Link:** [Open SolarDry Circuit in Tinkercad](https://www.tinkercad.com/things/1FNrBPXDZAh/editel?sharecode=f383i0TWjgSYaSD8OBR_LQsuAx9Ei0nXFep5S6UInHg)
+* **Tinkercad Share Link (Anyone with link can view):** [Open SolarDry v2 in Tinkercad](https://www.tinkercad.com/things/erELYRzj54d-solardry-v2-team-10-leonhard-euler)
+* **Tinkercad Collaborate Link (Edit):** [Edit SolarDry v2 in Tinkercad](https://www.tinkercad.com/things/erELYRzj54d/editel?returnTo=%2Fdashboard&sharecode=qxsT45aeGhPLCFadhnCuDyy0unPwttlPvLH_lpT83zI)
 
 ![SolarDry Tinkercad Circuit](SolarDry_Tinkercad_Screenshot.png)
 

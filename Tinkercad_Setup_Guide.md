@@ -1,7 +1,8 @@
 # SolarDry — Tinkercad Circuit Build Guide (Verified & Short-Circuit Safe)
 
 > **Important:** Tinkercad Circuits does **not** have a native `NodeMCU ESP8266` or `DHT11` block. We use **Arduino Uno R3** + **TMP36** + **Potentiometer** (humidity simulator) + **NPN Transistor Relay Driver** + **Diode-Protected Solar Cell & 9V Battery** + **Relay SPDT** + **DC Motor (Fan)** + **Red/Green LEDs** + **Slide Switch**.
-> **Live Verified Circuit:** https://www.tinkercad.com/things/1FNrBPXDZAh/editel?sharecode=f383i0TWjgSYaSD8OBR_LQsuAx9Ei0nXFep5S6UInHg
+> **Live Verified Circuit (Viewable by Anyone with Link):** https://www.tinkercad.com/things/erELYRzj54d-solardry-v2-team-10-leonhard-euler
+> **Collaborate / Edit Link:** https://www.tinkercad.com/things/erELYRzj54d/editel?returnTo=%2Fdashboard&sharecode=qxsT45aeGhPLCFadhnCuDyy0unPwttlPvLH_lpT83zI
 
 ---
 
