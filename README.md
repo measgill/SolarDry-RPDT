@@ -32,6 +32,9 @@ Home-based agarbatti artisans dry freshly rolled sticks outdoors on mats/trays. 
 * **`SolarDry_Tinkercad_Uno.ino`** — Tinkercad Arduino Uno simulation sketch (`TMP36` + Potentiometer humidity sim)
 * **`Tinkercad_Setup_Guide.md`** — Step-by-step Tinkercad wiring guide
 * **`SolarDry_Tinkercad_Screenshot.png`** — Verified live Tinkercad circuit simulation screenshot
+* **`SolarDry_LaserCut_3mm_Acrylic.dxf`** — Kerf-compensated AutoCAD `R2000` DXF for `3 mm` cast acrylic (`CUT` + `ENGRAVE` layers)
+* **`SolarDry_LaserCut_Layout_Preview.png`** — Visual laser-cut sheet layout preview (`688 × 484 mm`)
+* **`LASERCUT_README.md`** — Parts list, adhesive/ventilation safety, and step-by-step laser-cut assembly guide
 * **`SolarDry_3D_CAD_Viewer.html`** — Interactive 3D CAD viewer (open in Chrome/Safari to orbit & explode all parts)
 * **`SolarDry_3D_CAD_Dimensions_Sheet.png`** — Exact millimeter blueprint for 3D printing (`220×220 mm` bed)
 * **`SolarDry_3D_Enclosure_Box.stl`**, **`SolarDry_3D_Top_Lid.stl`**, **`SolarDry_3D_Stick_Rack.stl`**, **`SolarDry_3D_Compact_Packer.stl`** — Watertight 3D-printable STL files
