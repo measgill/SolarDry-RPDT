@@ -57,7 +57,7 @@ Home-based agarbatti artisans dry freshly rolled sticks outdoors on mats/trays. 
 
 ### Reserved CIMS Components (`CIMS-MXNGIJRW`)
 - `ESP8266 WiFi Module` ×1, `Micro USB B Cable` ×1, `DHT11` ×1, `Breadboard Big` ×1, `Jumper Wires (M-F, M-M)`, `Red LED` ×1, `Green LED` ×1, `Resistors 220Ω` ×4, `SPST Switch` ×1.
-- **Hardware Demo Additions:** `5V DC Exhaust Fan` ×1, `5V 1-Channel Relay Module` ×1, `USB Power Bank` (reliable indoor power at Demo-Day) + `5V–6V Solar Panel`, `4× Caster Wheels`, black absorber base & transparent top lid.
+- **Hardware Demo Additions (Short-Circuit Safe):** `5V DC Brushless Fan` ×1, `5V 1-Channel Optocoupler Relay Module` ×1 (or bare relay + `BC547/2N2222` NPN + `1 kΩ` + `1N4007` flyback diode), `USB Power Bank` (ESP8266 5V USB power) + `5V–6V Solar Panel` + `9V/6V Fan Battery` + **2× `1N4007` anti-backflow diodes**, `4× Caster Wheels`, black absorber base & transparent top lid.
 
 ---
 
