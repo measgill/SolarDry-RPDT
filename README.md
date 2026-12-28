@@ -28,6 +28,7 @@ Home-based agarbatti artisans dry freshly rolled sticks outdoors on mats/trays. 
 ---
 
 ## Files in This Project
+* **`SolarDry_3D_Interactive_Simulator.html`** — Interactive 3D simulator of the exact `3 mm` acrylic kit (`A1–D3`) + `Arduino Uno R3` + live humidity/pot/SPST simulation & exploded view
 * **`SolarDry_Arduino_Uno_DHT11.ino`** — Arduino Uno R3 + real `DHT11` + `10kΩ` pot + `5V Relay` + `Red/Green LEDs` + `SPST` firmware
 * **`SolarDry_Assembly_and_Uno_Wiring_Guide.pdf`** — Printable 2-page step-by-step acrylic gluing & Uno wiring guide
 * **`SolarDry_ESP8266.ino`** — NodeMCU (`ESP8266`) + `DHT11` + `5V Relay` + `Red/Green LEDs` + `SPST Switch` + ThingSpeak (`3593664`) firmware

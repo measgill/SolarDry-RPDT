@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SolarDry 3D Acrylic Assembly &amp; Live Uno Simulator</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: #0B1120; color: #F8FAFC; height: 100vh; overflow: hidden; display: flex; }
+  #sidebar { width: 380px; background: #1E293B; border-right: 1px solid #334155; padding: 16px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; z-index: 10; }
+  h1 { font-size: 18px; font-weight: 900; color: #FBBF24; }
+  .sub { font-size: 12px; color: #94A3B8; margin-top: 2px; line-height: 1.35; }
+  .panel { background: #0F172A; border: 1px solid #334155; border-radius: 10px; padding: 11px 12px; }
+  .panel h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.7px; color: #38BDF8; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  label { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 4px; color: #E2E8F0; font-weight: 600; }
+  .ctrl { margin-bottom: 9px; }
+  input[type=range] { width: 100%; accent-color: #F59E0B; cursor: pointer; }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  button { background: #334155; color: #F8FAFC; border: 1px solid #475569; border-radius: 7px; padding: 7px 9px; font-size: 12px; font-weight: 700; cursor: pointer; transition: 0.15s; }
+  button:hover { background: #475569; }
+  button.active { background: #2563EB; border-color: #60A5FA; }
+  button.boost-on { background: #DC2626; border-color: #F87171; }
+  #statusBanner { padding: 9px 11px; border-radius: 8px; font-size: 12.5px; font-weight: 800; text-align: center; background: #14532D; color: #86EFAC; border: 1px solid #22C55E; }
+  #statusBanner.drying { background: #7F1D1D; color: #FCA5A5; border-color: #EF4444; }
+  #serialBox { background: #020617; border: 1px solid #334155; border-radius: 8px; padding: 9px; font-family: ui-monospace, Menlo, monospace; font-size: 11px; line-height: 1.45; color: #38BDF8; height: 118px; overflow-y: auto; }
+  #viewport { flex: 1; position: relative; }
+  #inspector { position: absolute; top: 14px; right: 14px; width: 325px; background: rgba(15, 23, 42, 0.92); border: 1.5px solid #F59E0B; border-radius: 10px; padding: 12px 14px; font-size: 12.5px; line-height: 1.45; backdrop-filter: blur(6px); }
+  #inspector h3 { color: #FBBF24; font-size: 14px; margin-bottom: 4px; }
+  #inspector code { background: #1E293B; color: #38BDF8; padding: 1px 5px; border-radius: 4px; font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; }
+  #hud { position: absolute; bottom: 14px; left: 14px; background: rgba(15, 23, 42, 0.86); border: 1px solid #334155; border-radius: 8px; padding: 8px 12px; font-size: 12px; color: #CBD5E1; pointer-events: none; }
+  .part-chip-grid { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+  .chip { background: #1E293B; border: 1px solid #475569; border-radius: 5px; padding: 3px 7px; font-size: 11px; font-weight: 700; cursor: pointer; color: #E2E8F0; }
+  .chip:hover, .chip.sel { background: #F59E0B; color: #0F172A; border-color: #FBBF24; }
+</style>
+</head>
+<body>
+  <div id="sidebar">
+    <div>
+      <h1>SolarDry 3D Assembly &amp; Live Simulator</h1>
+      <div class="sub">Your exact 3 mm white laser-cut acrylic parts (A1&ndash;D3) + Arduino Uno R3 &amp; borrowed components.</div>
+    </div>
+
+    <div id="statusBanner">STATUS: STICKS DRY &bull; GREEN LED ON &bull; FAN OFF</div>
+
+    <div class="panel">
+      <h2>Live Hardware Simulation Controls</h2>
+      <div class="ctrl">
+        <label><span>Chamber Humidity (DHT11)</span><span id="humVal">52% RH</span></label>
+        <input id="humSlider" type="range" min="25" max="95" value="52">
+      </div>
+      <div class="ctrl">
+        <label><span>10k Potentiometer (Trigger Threshold)</span><span id="potVal">65% RH</span></label>
+        <input id="potSlider" type="range" min="45" max="85" value="65">
+      </div>
+      <div class="ctrl">
+        <label><span>Chamber Temperature (Sunlight)</span><span id="sunVal">60% (38&deg;C)</span></label>
+        <input id="sunSlider" type="range" min="0" max="100" value="60">
+      </div>
+      <div class="btn-row">
+        <button id="btnSpst">SPST Switch: AUTO</button>
+        <button id="btnDemoMist">Simulate Mist Breath</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>3D Assembly &amp; Explode Inspector</h2>
+      <div class="ctrl">
+        <label><span>Explode Parts View</span><span id="expVal">0%</span></label>
+        <input id="expSlider" type="range" min="0" max="100" value="0">
+      </div>
+      <div class="btn-row">
+        <button id="btnLid" class="active">Top Lid: ON</button>
+        <button id="btnXray">Acrylic X-Ray: OFF</button>
+        <button id="btnWires" class="active">3D Wires: ON</button>
+        <button id="btnReset">Reset Camera</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Click Part to Highlight &amp; Inspect</h2>
+      <div class="part-chip-grid" id="chipGrid"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Arduino Serial Monitor (9600 baud)</h2>
+      <div id="serialBox">=== SolarDry (Arduino Uno + DHT11) Ready ===</div>
+    </div>
+  </div>
+
+  <div id="viewport">
+    <div id="inspector">
+      <h3 id="inspTitle">Click any 3D part or chip on the left</h3>
+      <div id="inspBody">
+        &bull; <b>Orbit:</b> Left-drag &bull; <b>Zoom:</b> Scroll &bull; <b>Pan:</b> Right-drag<br>
+        &bull; Slide <b>Explode Parts View</b> to see how A1&ndash;D3 &amp; electronics fit together.<br>
+        &bull; Slide <b>Humidity &ge; 65%</b> or click <b>SPST Switch</b> to watch the Relay, Red LED, Yellow Propeller, and Air particles activate live!
+      </div>
+    </div>
+    <div id="hud">Exact 1:1 Scale (1 unit = 1 mm) &bull; Box: 216 &times; 176 &times; 96 mm (3 mm Acrylic)</div>
+  </div>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const SHAPES = {"A1": {"outer": [[0.0, 0.0], [24.06, 0.0], [24.06, 3.0], [39.94, 3.0], [39.94, 0.0], [64.06, 0.0], [64.06, 3.0], [79.94, 3.0], [79.94, 0.0], [100.06, 0.0], [100.06, 3.0], [115.94, 3.0], [115.94, 0.0], [136.06, 0.0], [136.06, 3.0], [151.94, 3.0], [151.94, 0.0], [176.06, 0.0], [176.06, 3.0], [191.94, 3.0], [191.94, 0.0], [216.0, 0.0], [216.0, 28.06], [213.0, 28.06], [213.0, 43.94], [216.0, 43.94], [216.0, 80.06], [213.0, 80.06], [213.0, 95.94], [216.0, 95.94], [216.0, 132.06], [213.0, 132.06], [213.0, 147.94], [216.0, 147.94], [216.0, 176.0], [191.94, 176.0], [191.94, 173.0], [176.06, 173.0], [176.06, 176.0], [151.94, 176.0], [151.94, 173.0], [136.06, 173.0], [136.06, 176.0], [115.94, 176.0], [115.94, 173.0], [100.06, 173.0], [100.06, 176.0], [79.94, 176.0], [79.94, 173.0], [64.06, 173.0], [64.06, 176.0], [39.94, 176.0], [39.94, 173.0], [24.06, 173.0], [24.06, 176.0], [0.0, 176.0], [0.0, 147.94], [3.0, 147.94], [3.0, 132.06], [0.0, 132.06], [0.0, 95.94], [3.0, 95.94], [3.0, 80.06], [0.0, 80.06], [0.0, 43.94], [3.0, 43.94], [3.0, 28.06], [0.0, 28.06]], "holes": []}, "A2": {"outer": [[0.0, 0.0], [23.94, 0.0], [23.94, -3.0], [40.06, -3.0], [40.06, 0.0], [63.94, 0.0], [63.94, -3.0], [80.06, -3.0], [80.06, 0.0], [99.94, 0.0], [99.94, -3.0], [116.06, -3.0], [116.06, 0.0], [135.94, 0.0], [135.94, -3.0], [152.06, -3.0], [152.06, 0.0], [175.94, 0.0], [175.94, -3.0], [192.06, -3.0], [192.06, 0.0], [216.0, 0.0], [216.0, 12.06], [213.0, 12.06], [213.0, 26.94], [216.0, 26.94], [216.0, 42.06], [213.0, 42.06], [213.0, 56.94], [216.0, 56.94], [216.0, 72.06], [213.0, 72.06], [213.0, 86.94], [216.0, 86.94], [216.0, 93.0], [0.0, 93.0], [0.0, 86.94], [3.0, 86.94], [3.0, 72.06], [0.0, 72.06], [0.0, 56.94], [3.0, 56.94], [3.0, 42.06], [0.0, 42.06], [0.0, 26.94], [3.0, 26.94], [3.0, 12.06], [0.0, 12.06]], "holes": [[[20.0, 11.0], [62.0, 11.0], [62.0, 15.0], [20.0, 15.0]], [[20.0, 21.0], [62.0, 21.0], [62.0, 25.0], [20.0, 25.0]], [[20.0, 31.0], [62.0, 31.0], [62.0, 35.0], [20.0, 35.0]], [[98.0, 11.0], [118.0, 11.0], [118.0, 27.0], [98.0, 27.0]]]}, "A3": {"outer": [[0.0, 0.0], [23.94, 0.0], [23.94, -3.0], [40.06, -3.0], [40.06, 0.0], [63.94, 0.0], [63.94, -3.0], [80.06, -3.0], [80.06, 0.0], [99.94, 0.0], [99.94, -3.0], [116.06, -3.0], [116.06, 0.0], [135.94, 0.0], [135.94, -3.0], [152.06, -3.0], [152.06, 0.0], [175.94, 0.0], [175.94, -3.0], [192.06, -3.0], [192.06, 0.0], [216.0, 0.0], [216.0, 12.06], [213.0, 12.06], [213.0, 26.94], [216.0, 26.94], [216.0, 42.06], [213.0, 42.06], [213.0, 56.94], [216.0, 56.94], [216.0, 72.06], [213.0, 72.06], [213.0, 86.94], [216.0, 86.94], [216.0, 93.0], [0.0, 93.0], [0.0, 86.94], [3.0, 86.94], [3.0, 72.06], [0.0, 72.06], [0.0, 56.94], [3.0, 56.94], [3.0, 42.06], [0.0, 42.06], [0.0, 26.94], [3.0, 26.94], [3.0, 12.06], [0.0, 12.06]], "holes": []}, "A4": {"outer": [[0.0, 0.0], [24.94, 0.0], [24.94, -3.0], [41.06, -3.0], [41.06, 0.0], [76.94, 0.0], [76.94, -3.0], [93.06, -3.0], [93.06, 0.0], [128.94, 0.0], [128.94, -3.0], [145.06, -3.0], [145.06, 0.0], [170.0, 0.0], [170.0, 11.94], [173.0, 11.94], [173.0, 27.06], [170.0, 27.06], [170.0, 41.94], [173.0, 41.94], [173.0, 57.06], [170.0, 57.06], [170.0, 71.94], [173.0, 71.94], [173.0, 87.06], [170.0, 87.06], [170.0, 93.0], [0.0, 93.0], [0.0, 87.06], [-3.0, 87.06], [-3.0, 71.94], [0.0, 71.94], [0.0, 57.06], [-3.0, 57.06], [-3.0, 41.94], [0.0, 41.94], [0.0, 27.06], [-3.0, 27.06], [-3.0, 11.94], [0.0, 11.94]], "holes": [[[35.0, 24.0], [51.0, 24.0], [51.0, 27.0], [35.0, 27.0]], [[121.0, 24.0], [137.0, 24.0], [137.0, 27.0], [121.0, 27.0]]]}, "A5": {"outer": [[0.0, 0.0], [24.94, 0.0], [24.94, -3.0], [41.06, -3.0], [41.06, 0.0], [76.94, 0.0], [76.94, -3.0], [93.06, -3.0], [93.06, 0.0], [128.94, 0.0], [128.94, -3.0], [145.06, -3.0], [145.06, 0.0], [170.0, 0.0], [170.0, 11.94], [173.0, 11.94], [173.0, 27.06], [170.0, 27.06], [170.0, 41.94], [173.0, 41.94], [173.0, 57.06], [170.0, 57.06], [170.0, 71.94], [173.0, 71.94], [173.0, 87.06], [170.0, 87.06], [170.0, 93.0], [0.0, 93.0], [0.0, 87.06], [-3.0, 87.06], [-3.0, 71.94], [0.0, 71.94], [0.0, 57.06], [-3.0, 57.06], [-3.0, 41.94], [0.0, 41.94], [0.0, 27.06], [-3.0, 27.06], [-3.0, 11.94], [0.0, 11.94]], "holes": [[[35.0, 24.0], [51.0, 24.0], [51.0, 27.0], [35.0, 27.0]], [[121.0, 24.0], [137.0, 24.0], [137.0, 27.0], [121.0, 27.0]], [[15.0, 31.0], [28.0, 31.0], [28.0, 51.0], [15.0, 51.0]], [[143.0, 17.0], [155.0, 17.0], [155.0, 25.0], [143.0, 25.0]]], "circles": [[95.0, 51.0, 18.0], [79.0, 35.0, 1.6], [111.0, 35.0, 1.6], [79.0, 67.0, 1.6], [111.0, 67.0, 1.6]]}, "B1": {"outer": [[0.0, 0.0], [220.0, 0.0], [220.0, 180.0], [0.0, 180.0]], "holes": [[[28.0, 16.0], [192.0, 16.0], [192.0, 122.0], [28.0, 122.0]]], "circles": [[110.0, 152.0, 4.0]]}, "B2": {"outer": [[0.0, 0.0], [209.4, 0.0], [209.4, 169.4], [0.0, 169.4]], "holes": [[[22.7, 10.7], [186.7, 10.7], [186.7, 116.7], [22.7, 116.7]]]}, "B4": {"outer": [[0.0, 0.0], [80.0, 0.0], [80.0, 55.0], [0.0, 55.0]], "holes": [[[3.8, 3.3], [76.2, 3.3], [76.2, 51.7], [3.8, 51.7]]]}, "C1": {"outer": [[0.0, 0.0], [209.6, 0.0], [209.6, 14.94], [212.6, 14.94], [212.6, 31.06], [209.6, 31.06], [209.6, 100.94], [212.6, 100.94], [212.6, 117.06], [209.6, 117.06], [209.6, 126.0], [0.0, 126.0], [0.0, 117.06], [-3.0, 117.06], [-3.0, 100.94], [0.0, 100.94], [0.0, 31.06], [-3.0, 31.06], [-3.0, 14.94], [0.0, 14.94]], "holes": [[[42.0, 15.0], [167.6, 15.0], [167.6, 111.0], [42.0, 111.0]], [[28.0, 16.0], [31.0, 16.0], [31.0, 36.0], [28.0, 36.0]], [[28.0, 90.0], [31.0, 90.0], [31.0, 110.0], [28.0, 110.0]], [[178.6, 16.0], [181.6, 16.0], [181.6, 36.0], [178.6, 36.0]], [[178.6, 90.0], [181.6, 90.0], [181.6, 110.0], [178.6, 110.0]]]}, "C2": {"outer": [[0.0, 0.0], [15.94, 0.0], [15.94, -3.0], [36.06, -3.0], [36.06, 0.0], [89.94, 0.0], [89.94, -3.0], [110.06, -3.0], [110.06, 0.0], [126.0, 0.0], [126.0, 15.0], [110.5, 15.0], [110.5, 7.0], [105.5, 7.0], [105.5, 15.0], [92.5, 15.0], [92.5, 7.0], [87.5, 7.0], [87.5, 15.0], [74.5, 15.0], [74.5, 7.0], [69.5, 7.0], [69.5, 15.0], [56.5, 15.0], [56.5, 7.0], [51.5, 7.0], [51.5, 15.0], [38.5, 15.0], [38.5, 7.0], [33.5, 7.0], [33.5, 15.0], [20.5, 15.0], [20.5, 7.0], [15.5, 7.0], [15.5, 15.0], [0.0, 15.0]], "holes": []}, "D1": {"outer": [[0.0, 0.0], [16.06, 0.0], [16.06, 3.0], [35.94, 3.0], [35.94, 0.0], [84.06, 0.0], [84.06, 3.0], [103.94, 3.0], [103.94, 0.0], [120.0, 0.0], [120.0, 42.0], [103.94, 42.0], [103.94, 39.0], [84.06, 39.0], [84.06, 42.0], [35.94, 42.0], [35.94, 39.0], [16.06, 39.0], [16.06, 42.0], [0.0, 42.0]], "holes": []}, "D2": {"outer": [[0.0, 0.0], [15.94, 0.0], [15.94, -3.0], [36.06, -3.0], [36.06, 0.0], [83.94, 0.0], [83.94, -3.0], [104.06, -3.0], [104.06, 0.0], [120.0, 0.0], [120.0, 25.0], [72.0, 25.0], [72.0, 7.0], [48.0, 7.0], [48.0, 25.0], [0.0, 25.0]], "holes": []}};
+
+    function makeExtrudedMesh(shapeKey, material) {
+      const spec = SHAPES[shapeKey];
+      const sh = new THREE.Shape();
+      spec.outer.forEach((pt, idx) => {
+        if (idx === 0) sh.moveTo(pt[0], pt[1]);
+        else sh.lineTo(pt[0], pt[1]);
+      });
+      sh.closePath();
+      (spec.holes || []).forEach(hole => {
+        const hp = new THREE.Path();
+        hole.forEach((pt, idx) => {
+          if (idx === 0) hp.moveTo(pt[0], pt[1]);
+          else hp.lineTo(pt[0], pt[1]);
+        });
+        hp.closePath();
+        sh.holes.push(hp);
+      });
+      (spec.circles || []).forEach(([cx, cy, r]) => {
+        const cp = new THREE.Path();
+        cp.absarc(cx, cy, r, 0, Math.PI * 2, true);
+        sh.holes.push(cp);
+      });
+      const geo = new THREE.ExtrudeGeometry(sh, { depth: 3.0, bevelEnabled: false });
+      const mesh = new THREE.Mesh(geo, material);
+      // Add crisp edge outline so white acrylic tabs/slots are super clear!
+      const edges = new THREE.EdgesGeometry(geo, 25);
+      const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x334155 }));
+      mesh.add(line);
+      return mesh;
+    }
+
+    const container = document.getElementById('viewport');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0b1120);
+
+    const camera = new THREE.PerspectiveCamera(44, container.clientWidth / container.clientHeight, 1, 2500);
+    camera.position.set(295, 225, 315);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(window.devicePixelRatio);
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(108, 45, -75);
+    controls.enableDamping = true;
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+    const dl1 = new THREE.DirectionalLight(0xffffff, 0.9); dl1.position.set(280, 420, 260); scene.add(dl1);
+    const dl2 = new THREE.DirectionalLight(0x93c5fd, 0.45); dl2.position.set(-250, 200, -250); scene.add(dl2);
+
+    // Table surface grid
+    const grid = new THREE.GridHelper(480, 24, 0x38bdf8, 0x1e293b);
+    grid.position.set(108, -0.5, -75);
+    scene.add(grid);
+
+    // Materials (white acrylic cloned per part so we can highlight individually)
+    const acrylicMats = [];
+    function newAcrylicMat(hex = 0xf1f5f9) {
+      const m = new THREE.MeshStandardMaterial({ color: hex, roughness: 0.35, metalness: 0.05, transparent: true, opacity: 1.0 });
+      acrylicMats.push(m);
+      return m;
+    }
+
+    // Helper: Map CAD (X, Y, Z) -> Three (X, Z, -Y)
+    // Note: ExtrudeGeometry extrudes along +Z_local for depth 3.
+    const clickableParts = [];
+    function registerPart(id, title, info, obj3d, basePos, explodeVec) {
+      obj3d.userData = { id, title, info, basePos: basePos.clone(), explodeVec: explodeVec.clone() };
+      obj3d.position.copy(basePos);
+      clickableParts.push(obj3d);
+      scene.add(obj3d);
+      return obj3d;
+    }
+
+    // 1. A1 Bottom Floor (lies flat on XZ plane: local X->X, local Y->-Z, extrude +Z_local -> +Y)
+    const a1 = makeExtrudedMesh("A1", newAcrylicMat(0xe2e8f0));
+    a1.rotation.x = -Math.PI / 2;
+    // Black solar absorber sheet on top of A1 (inside box)
+    const blackSheet = new THREE.Mesh(new THREE.BoxGeometry(208, 0.8, 168), new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.9 }));
+    blackSheet.position.set(108, 88, 3.4);
+    a1.add(blackSheet);
+    registerPart("A1", "A1 — Bottom Floor Plate (216 × 176 mm)",
+      "<b>Placement:</b> Bottom base. Glue matte black chart paper on the inner top face (keep the outer 3 mm edge notches clear so A2–A5 tabs lock in!).",
+      a1, new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, -35, 0));
+
+    // 2. A2 Front Wall (stands along X=0..216, Y_cad=0..3 -> Z_three=0..-3, Z_cad=3..96 -> Y_three=3..96)
+    const a2 = makeExtrudedMesh("A2", newAcrylicMat());
+    // Extrudes +Z_local -> we want thickness from Z_three=0 to -3 (rotation=0, position=(0,3,0) gives Z=0..3; Z=-3 gives Z=-3..0)
+    registerPart("A2", "A2 — Front Wall (216 × 96 mm)",
+      "<b>Orientation:</b> Tabs pointing <b>DOWN</b> into A1! Has 3× air intake slits on left & DHT11 notch (20×16 mm) in center.<br><b>Super glue:</b> Seam edges into A1, A4, A5.",
+      a2, new THREE.Vector3(0, 3, -3), new THREE.Vector3(0, 0, 55));
+
+    // 3. A3 Back Wall (stands along X=0..216, Y_cad=173..176 -> Z_three=-173..-176)
+    const a3 = makeExtrudedMesh("A3", newAcrylicMat());
+    registerPart("A3", "A3 — Back Wall (216 × 96 mm)",
+      "<b>Orientation:</b> Tabs pointing <b>DOWN</b> into A1 back edge; flat top edge faces UP for the removable lid.",
+      a3, new THREE.Vector3(0, 3, -176), new THREE.Vector3(0, 0, -55));
+
+    // 4. A4 Left Wall (local u=0..170 along Y_cad 3..173 -> Z_three=-3..-173; local v=0..93 along Y_three=3..96)
+    // Rotate +90 deg around Y: +X_local -> -Z_three, +Y_local -> +Y_three, +Z_local (extrude 3mm) -> +X_three
+    const a4 = makeExtrudedMesh("A4", newAcrylicMat());
+    a4.rotation.y = Math.PI / 2;
+    registerPart("A4", "A4 — Left Wall (176 × 96 mm)",
+      "<b>Orientation:</b> Tabs DOWN into A1, side tabs into A2/A3 corners. <b>Slide C1 Rack tabs into the 2 lower slots BEFORE gluing A4!</b>",
+      a4, new THREE.Vector3(0, 3, -3), new THREE.Vector3(-55, 0, 0));
+
+    // 5. A5 Right Wall (at X=213..216, Z_three=-3..-173)
+    const a5 = makeExtrudedMesh("A5", newAcrylicMat());
+    a5.rotation.y = Math.PI / 2;
+    registerPart("A5", "A5 — Right Wall (176 × 96 mm)",
+      "<b>Cutouts:</b> Front SPST switch slot (13×20 mm), center Ø36 mm Exhaust Fan hole, back 12×8 mm wire slot, & 2× lower C1 rack slots.",
+      a5, new THREE.Vector3(213, 3, -3), new THREE.Vector3(55, 0, 0));
+
+    // 6. C1 + C2 + C3 Internal Slotted Rack Group (sits at Z_cad=27 -> Y_three=27, X=3.2..212.8, Y_cad=23..149 -> Z_three=-23..-149)
+    const rackGroup = new THREE.Group();
+    const c1 = makeExtrudedMesh("C1", newAcrylicMat(0xdbeafe));
+    c1.rotation.x = -Math.PI / 2;
+    rackGroup.add(c1);
+    const c2 = makeExtrudedMesh("C2", newAcrylicMat(0xbfdbfe));
+    c2.rotation.y = Math.PI / 2;
+    c2.position.set(28, 3, 0);
+    rackGroup.add(c2);
+    const c3 = makeExtrudedMesh("C2", newAcrylicMat(0xbfdbfe));
+    c3.rotation.y = Math.PI / 2;
+    c3.position.set(178.6, 3, 0);
+    rackGroup.add(c3);
+    // 6 Agarbatti Sticks inside C2/C3 notches
+    for (let i = 0; i < 6; i++) {
+      const zOff = -(18 + i * 18);
+      const stick = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 185, 10), new THREE.MeshStandardMaterial({ color: 0x451a03 }));
+      stick.rotation.z = Math.PI / 2;
+      stick.position.set(105, 13, zOff);
+      rackGroup.add(stick);
+      const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 25, 8), new THREE.MeshStandardMaterial({ color: 0xfde68a }));
+      tip.rotation.z = Math.PI / 2;
+      tip.position.set(190, 13, zOff);
+      rackGroup.add(tip);
+    }
+    registerPart("C1", "C1 + C2 + C3 — Slotted Agarbatti Rack",
+      "<b>Assembly:</b> Glue C2 & C3 notched ribs into C1's 4 slots first (notches UP). Then slide C1's 4 side tabs into A4 & A5 before closing box.",
+      rackGroup, new THREE.Vector3(3.2, 27, -23), new THREE.Vector3(0, 48, 0));
+
+    // 7. Removable Lid Assembly (B1 + B2 + Clear Window + B4 + 5V Solar Panel)
+    const lidGroup = new THREE.Group();
+    const b1 = makeExtrudedMesh("B1", newAcrylicMat(0xf8fafc));
+    b1.rotation.x = -Math.PI / 2;
+    b1.position.set(0, 3, 0);
+    lidGroup.add(b1);
+
+    const b2 = makeExtrudedMesh("B2", newAcrylicMat(0xe2e8f0));
+    b2.rotation.x = -Math.PI / 2;
+    b2.position.set(5.3, 0, -5.3);
+    lidGroup.add(b2);
+
+    // Clear Plastic Window (from zip bag / OHP sheet)
+    const clearWin = new THREE.Mesh(
+      new THREE.BoxGeometry(176, 1.2, 118),
+      new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.35, roughness: 0.08 })
+    );
+    clearWin.position.set(110, 6.6, -69);
+    lidGroup.add(clearWin);
+
+    const b4 = makeExtrudedMesh("B4", newAcrylicMat(0xf1f5f9));
+    b4.rotation.x = -Math.PI / 2;
+    b4.position.set(70, 6, -124.5);
+    lidGroup.add(b4);
+
+    // 5V 100mA Solar Panel sitting inside B4 collar
+    const solarPanel = new THREE.Mesh(new THREE.BoxGeometry(70, 3.2, 46), new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.25, metalness: 0.35 }));
+    solarPanel.position.set(110, 8.2, -152);
+    lidGroup.add(solarPanel);
+
+    registerPart("LID", "B1 + B2 + Clear Window + B4 + Solar Panel (Removable Lid)",
+      "<b>Important:</b> Glue B2 under B1, tape clear zip-bag/OHP plastic over window (do NOT use opaque white B3!), glue B4 collar on top around Ø8 mm hole & drop Solar Panel in. <b>Do NOT glue lid to box!</b>",
+      lidGroup, new THREE.Vector3(-2, 93, 2), new THREE.Vector3(0, 95, 0));
+
+    // 8. Compact Packer (D1 + D2 + D3) mounted beside Left Wall A4
+    const packerGroup = new THREE.Group();
+    const d1 = makeExtrudedMesh("D1", newAcrylicMat(0xe9d5ff));
+    d1.rotation.x = -Math.PI / 2;
+    packerGroup.add(d1);
+    const d2 = makeExtrudedMesh("D2", newAcrylicMat(0xd8b4fe));
+    d2.position.set(0, 3, -3);
+    packerGroup.add(d2);
+    const d3 = makeExtrudedMesh("D2", newAcrylicMat(0xd8b4fe));
+    d3.position.set(0, 3, -42);
+    packerGroup.add(d3);
+    registerPart("PACKER", "D1 + D2 + D3 — Compact Packer Trough",
+      "<b>Placement:</b> Glue D2 & D3 bottom tabs into D1 (24 mm U-notches facing UP). Super-glue onto left wall A4 or keep beside box to bundle 20 dried sticks.",
+      packerGroup, new THREE.Vector3(-48, 0, -25), new THREE.Vector3(-45, 0, 0));
+
+    // =========================================================================
+    // Integrated Electronics (Photo 5 Hardware!)
+    // =========================================================================
+    // Arduino Uno R3 (front-left of box)
+    const unoGroup = new THREE.Group();
+    const unoPcb = new THREE.Mesh(new THREE.BoxGeometry(68.6, 2, 53.4), new THREE.MeshStandardMaterial({ color: 0x0f4c81 }));
+    unoGroup.add(unoPcb);
+    const usbPort = new THREE.Mesh(new THREE.BoxGeometry(16, 11, 12), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.7 }));
+    usbPort.position.set(-28, 6.5, -10); unoGroup.add(usbPort);
+    const unoChip = new THREE.Mesh(new THREE.BoxGeometry(34, 4, 8), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+    unoChip.position.set(8, 3, 8); unoGroup.add(unoChip);
+    const unoPowerLed = new THREE.Mesh(new THREE.SphereGeometry(1.8, 8, 8), new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e }));
+    unoPowerLed.position.set(22, 2.5, -14); unoGroup.add(unoPowerLed);
+    registerPart("UNO", "Arduino Uno R3 (Brain)",
+      "<b>Placement:</b> Front table beside small breadboard.<br><b>Power:</b> Blue USB-B cable to laptop/5V Power Bank.<br><b>Code:</b> Flash <code>SolarDry_Arduino_Uno_DHT11.ino</code>.",
+      unoGroup, new THREE.Vector3(45, 2, 46), new THREE.Vector3(0, 0, 65));
+
+    // Small Breadboard (400-pt) + Red/Green LEDs + 220Ω Resistors + 10k Potentiometer
+    const bbGroup = new THREE.Group();
+    const bbBody = new THREE.Mesh(new THREE.BoxGeometry(82, 8.5, 55), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
+    bbGroup.add(bbBody);
+    // Red & Green LEDs + dynamic glow
+    const redLedMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x000000, emissiveIntensity: 1.8 });
+    const redLed = new THREE.Mesh(new THREE.SphereGeometry(3.2, 14, 14), redLedMat);
+    redLed.position.set(-15, 8, 8); bbGroup.add(redLed);
+    const greenLedMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 1.8 });
+    const greenLed = new THREE.Mesh(new THREE.SphereGeometry(3.2, 14, 14), greenLedMat);
+    greenLed.position.set(4, 8, 8); bbGroup.add(greenLed);
+    // 10k Potentiometer mounted on breadboard
+    const potBase = new THREE.Mesh(new THREE.CylinderGeometry(8, 8, 7, 18), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.5 }));
+    potBase.position.set(25, 7, -8); bbGroup.add(potBase);
+    const potShaft = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 12, 12), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
+    potShaft.position.set(25, 14, -8);
+    const potMarker = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2, 4), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
+    potMarker.position.set(0, 5.5, 2); potShaft.add(potMarker);
+    bbGroup.add(potShaft);
+
+    registerPart("BB", "Small Breadboard + LEDs + 10k Potentiometer",
+      "<b>Connections:</b><br>&bull; Red LED (+ 220&Omega;) &rarr; <code>Pin 6</code> &amp; <code>GND</code><br>&bull; Green LED (+ 220&Omega;) &rarr; <code>Pin 7</code> &amp; <code>GND</code><br>&bull; 10k Pot &rarr; <code>5V</code>, <code>A0</code>, <code>GND</code> (Sets trigger %).",
+      bbGroup, new THREE.Vector3(145, 4.5, 46), new THREE.Vector3(0, 0, 65));
+
+    // DHT11 Sensor inside A2 Front Notch (X=108, Z_cad=22)
+    const dhtGroup = new THREE.Group();
+    const dhtBlue = new THREE.Mesh(new THREE.BoxGeometry(15, 12, 6), new THREE.MeshStandardMaterial({ color: 0x0284c7 }));
+    dhtGroup.add(dhtBlue);
+    const dhtPcb = new THREE.Mesh(new THREE.BoxGeometry(16, 12, 14), new THREE.MeshStandardMaterial({ color: 0x1e3a8a }));
+    dhtPcb.position.set(0, 0, 7); dhtGroup.add(dhtPcb);
+    registerPart("DHT11", "DHT11 Sensor (3-Pin Blue PCB)",
+      "<b>Placement:</b> Pokes straight through A2 front notch (20×16 mm) so the blue grille sits inside the drying chamber.<br><b>Wiring:</b> <code>VCC</code> &rarr; 5V, <code>DATA</code> &rarr; <b>Pin 4</b>, <code>GND</code> &rarr; GND.",
+      dhtGroup, new THREE.Vector3(108, 22, -6), new THREE.Vector3(0, 0, 35));
+
+    // SPST Rocker Switch in A5 Front Slot (X=216, Y_cad=24.5, Z_cad=44)
+    const spstGroup = new THREE.Group();
+    const spstBody = new THREE.Mesh(new THREE.BoxGeometry(12, 19, 12), new THREE.MeshStandardMaterial({ color: 0x111827 }));
+    spstGroup.add(spstBody);
+    const spstToggle = new THREE.Mesh(new THREE.BoxGeometry(6, 12, 9), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
+    spstToggle.position.set(6, 0, 0);
+    spstGroup.add(spstToggle);
+    registerPart("SPST", "SPST Red-Toggle Rocker Switch",
+      "<b>Placement:</b> Snaps into A5 front slot (13×20 mm).<br><b>CRITICAL:</b> Disconnect green wire from toy motor and wire switch to <b>Arduino Pin 2 &amp; GND</b>!",
+      spstGroup, new THREE.Vector3(215, 44, -24.5), new THREE.Vector3(65, 0, 0));
+
+    // Toy Motor + Yellow 4-Blade Propeller in A5 Ø36mm hole (X=216, Y_cad=98, Z_cad=54)
+    const motorGroup = new THREE.Group();
+    const motorCyl = new THREE.Mesh(new THREE.CylinderGeometry(11, 11, 26, 20), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.65 }));
+    motorCyl.rotation.z = Math.PI / 2;
+    motorGroup.add(motorCyl);
+    const propGroup = new THREE.Group();
+    propGroup.position.set(17, 0, 0);
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 5, 14), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
+    hub.rotation.z = Math.PI / 2; propGroup.add(hub);
+    for (let b = 0; b < 4; b++) {
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(1.8, 17, 6), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
+      const ang = (b * Math.PI) / 2;
+      blade.position.set(0, Math.cos(ang) * 9, Math.sin(ang) * 9);
+      blade.rotation.x = ang + 0.35;
+      propGroup.add(blade);
+    }
+    motorGroup.add(propGroup);
+    registerPart("MOTOR", "Toy Motor + Yellow 4-Blade Propeller",
+      "<b>Placement:</b> Bridge a scrap acrylic strip across A5's Ø36 mm hole & mount motor centered so yellow blades spin freely outside, blowing air <b>OUT</b>.<br><b>Wiring:</b> <code>+</code> &rarr; Relay NO, <code>-</code> &rarr; 9V-/Solar-.",
+      motorGroup, new THREE.Vector3(216, 54, -98), new THREE.Vector3(75, 0, 0));
+
+    // Blue 5V Relay Module + 2x 1N4007 Diodes + 9V Battery on outer back-right of A5
+    const relayGroup = new THREE.Group();
+    const relayPcb = new THREE.Mesh(new THREE.BoxGeometry(8, 26, 44), new THREE.MeshStandardMaterial({ color: 0x1d4ed8 }));
+    relayGroup.add(relayPcb);
+    const relayBox = new THREE.Mesh(new THREE.BoxGeometry(14, 15, 19), new THREE.MeshStandardMaterial({ color: 0x0284c7 }));
+    relayBox.position.set(8, 0, -4); relayGroup.add(relayBox);
+    const relayLedMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x000000, emissiveIntensity: 2.0 });
+    const relayLed = new THREE.Mesh(new THREE.SphereGeometry(1.8, 8, 8), relayLedMat);
+    relayLed.position.set(5, 8, 14); relayGroup.add(relayLed);
+    registerPart("RELAY", "Blue 5V 1-Channel Relay + 2× 1N4007 Diodes",
+      "<b>Placement:</b> Super-glue / double-tape onto outer right wall A5 near back wire slot.<br><b>Control:</b> <code>VCC→5V</code>, <code>GND→GND</code>, <code>IN→Pin 5</code>.<br><b>Load:</b> Solar+ &amp; 9V+ through <b>1N4007 diodes (silver stripe toward COM)</b>; Motor+ on <b>NO</b>.",
+      relayGroup, new THREE.Vector3(222, 24, -148), new THREE.Vector3(65, 0, 0));
+
+    const batt9v = new THREE.Mesh(new THREE.BoxGeometry(17, 48, 26), new THREE.MeshStandardMaterial({ color: 0xd97706 }));
+    const battCap = new THREE.Mesh(new THREE.BoxGeometry(17, 7, 26), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+    battCap.position.set(0, 27, 0); batt9v.add(battCap);
+    registerPart("BATT", "9V Hi-Watt Battery (Fan Load Only)",
+      "<b>Placement:</b> Tape/glue clip beside Relay on outer A5.<br><b>Safety:</b> NEVER wire 9V into Arduino 5V/3.3V or breadboard rails! Only goes through 1N4007 diode into Relay COM.",
+      batt9v, new THREE.Vector3(226, 62, -148), new THREE.Vector3(65, 0, 0));
+
+    // =========================================================================
+    // 3D Color-Coded Wires
+    // =========================================================================
+    const wireGroup = new THREE.Group();
+    function addWire(pts, hex) {
+      const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0], p[1], p[2])));
+      const geo = new THREE.TubeGeometry(curve, 16, 0.9, 6, false);
+      wireGroup.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: hex })));
+    }
+    // DHT11 -> Uno
+    addWire([[108, 22, 6], [90, 12, 25], [60, 6, 42]], 0x0284c7);
+    // Uno -> Breadboard LEDs & Pot
+    addWire([[75, 6, 48], [130, 8, 54]], 0xeab308);
+    addWire([[75, 6, 44], [149, 8, 54]], 0x22c55e);
+    addWire([[75, 6, 38], [170, 8, 38]], 0x38bdf8);
+    // Uno -> Relay IN (Orange)
+    addWire([[75, 6, 30], [195, 6, 12], [220, 14, -135]], 0xf97316);
+    // SPST Switch -> Uno Pin 2 (Purple)
+    addWire([[215, 40, -24], [222, 16, 15], [75, 6, 28]], 0xa855f7);
+    // Solar Panel -> Relay COM (Red)
+    addWire([[110, 98, -150], [160, 80, -150], [218, 28, -150]], 0xef4444);
+    // 9V Battery -> Relay COM (Red)
+    addWire([[226, 85, -148], [234, 34, -148], [226, 26, -144]], 0xdc2626);
+    // Relay NO -> Toy Motor (Orange)
+    addWire([[224, 24, -136], [234, 42, -112], [216, 54, -98]], 0xf59e0b);
+    // Common Return Motor- -> 9V- (Black)
+    addWire([[216, 50, -98], [232, 50, -120], [230, 85, -148]], 0x111827);
+    scene.add(wireGroup);
+
+    // Exhaust Airflow Particles (animate outward from A5 fan when spinning!)
+    const airParticles = [];
+    const airGroup = new THREE.Group();
+    for (let i = 0; i < 16; i++) {
+      const p = new THREE.Mesh(new THREE.SphereGeometry(1.6, 8, 8), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.7 }));
+      p.userData.offset = i / 16.0;
+      airGroup.add(p);
+      airParticles.push(p);
+    }
+    scene.add(airGroup);
+
+    // Populate clickable chips
+    const chipGrid = document.getElementById('chipGrid');
+    const inspTitle = document.getElementById('inspTitle');
+    const inspBody = document.getElementById('inspBody');
+    let selectedId = null;
+
+    function selectPart(obj) {
+      // Restore colors
+      clickableParts.forEach(p => {
+        if (p.userData.id === obj.userData.id) {
+          inspTitle.textContent = p.userData.title;
+          inspBody.innerHTML = p.userData.info;
+          selectedId = p.userData.id;
+        }
+      });
+      document.querySelectorAll('.chip').forEach(c => c.classList.toggle('sel', c.dataset.id === selectedId));
+    }
+
+    clickableParts.forEach(p => {
+      const btn = document.createElement('button');
+      btn.className = 'chip';
+      btn.textContent = p.userData.id;
+      btn.dataset.id = p.userData.id;
+      btn.addEventListener('click', () => selectPart(p));
+      chipGrid.appendChild(btn);
+    });
+
+    // 3D Raycaster click inspection
+    const raycaster = new THREE.Raycaster();
+    const mouse = new THREE.Vector2();
+    renderer.domElement.addEventListener('pointerdown', (ev) => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      mouse.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+      mouse.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(mouse, camera);
+      const hits = raycaster.intersectObjects(clickableParts, true);
+      if (hits.length > 0) {
+        let cur = hits[0].object;
+        while (cur && !cur.userData.id) cur = cur.parent;
+        if (cur && cur.userData.id) selectPart(cur);
+      }
+    });
+
+    // =========================================================================
+    // Live Simulation State (Mirrors SolarDry_Arduino_Uno_DHT11.ino!)
+    // =========================================================================
+    const humSlider = document.getElementById('humSlider');
+    const potSlider = document.getElementById('potSlider');
+    const sunSlider = document.getElementById('sunSlider');
+    const btnSpst = document.getElementById('btnSpst');
+    const btnDemoMist = document.getElementById('btnDemoMist');
+    const statusBanner = document.getElementById('statusBanner');
+    const serialBox = document.getElementById('serialBox');
+
+    let spstManual = false;
+    let fanActive = false;
+
+    function logSerial(msg) {
+      const d = document.createElement('div');
+      d.textContent = msg;
+      serialBox.appendChild(d);
+      while (serialBox.children.length > 35) serialBox.removeChild(serialBox.firstChild);
+      serialBox.scrollTop = serialBox.scrollHeight;
+    }
+
+    function updateSim(logIt = false) {
+      const hum = parseInt(humSlider.value, 10);
+      const humOn = parseInt(potSlider.value, 10);
+      const humOff = humOn - 5;
+      const sun = parseInt(sunSlider.value, 10);
+      const tempC = 25.0 + sun * 0.22;
+
+      document.getElementById('humVal').textContent = hum + '% RH';
+      document.getElementById('potVal').textContent = humOn + '% RH';
+      document.getElementById('sunVal').textContent = sun + '% (' + tempC.toFixed(1) + '°C)';
+
+      // Rotate 3D potentiometer knob proportionally
+      potShaft.rotation.y = -((humOn - 45) / 40) * Math.PI * 1.4;
+      spstToggle.rotation.z = spstManual ? -0.35 : 0.35;
+
+      if (spstManual) {
+        fanActive = true;
+      } else if (!fanActive && hum >= humOn) {
+        fanActive = true;
+      } else if (fanActive && hum <= humOff) {
+        fanActive = false;
+      }
+
+      redLedMat.emissive.setHex(fanActive ? 0xef4444 : 0x000000);
+      relayLedMat.emissive.setHex(fanActive ? 0xef4444 : 0x000000);
+      greenLedMat.emissive.setHex(fanActive ? 0x000000 : 0x22c55e);
+      airGroup.visible = fanActive;
+
+      if (fanActive) {
+        statusBanner.className = 'drying';
+        statusBanner.textContent = spstManual
+          ? 'MANUAL BOOST: RED LED ON • RELAY CLOSED • FAN SPINNING'
+          : `DRYING ACTIVE (${hum}% ≥ ${humOn}%): RED LED ON • FAN SPINNING`;
+      } else {
+        statusBanner.className = '';
+        statusBanner.textContent = `STICKS DRY (${hum}% ≤ ${humOff}%): GREEN LED ON • FAN OFF`;
+      }
+
+      if (logIt) {
+        logSerial(`Temp: ${tempC.toFixed(1)} C | Hum: ${hum}% (Trig >= ${humOn}%) | ${spstManual ? 'MANUAL' : 'AUTO'} | Fan: ${fanActive ? 'ON (Red)' : 'OFF (Green)'}`);
+      }
+    }
+
+    humSlider.addEventListener('input', () => updateSim(true));
+    potSlider.addEventListener('input', () => updateSim(true));
+    sunSlider.addEventListener('input', () => updateSim(false));
+    btnSpst.addEventListener('click', () => {
+      spstManual = !spstManual;
+      btnSpst.textContent = 'SPST Switch: ' + (spstManual ? 'MANUAL BOOST' : 'AUTO');
+      btnSpst.classList.toggle('boost-on', spstManual);
+      updateSim(true);
+    });
+    btnDemoMist.addEventListener('click', () => {
+      humSlider.value = 82;
+      updateSim(true);
+    });
+
+    // Explode & View Controls
+    const expSlider = document.getElementById('expSlider');
+    expSlider.addEventListener('input', () => {
+      const t = parseFloat(expSlider.value) / 100.0;
+      document.getElementById('expVal').textContent = expSlider.value + '%';
+      clickableParts.forEach(p => {
+        p.position.copy(p.userData.basePos).addScaledVector(p.userData.explodeVec, t);
+      });
+      wireGroup.visible = t < 0.08 && document.getElementById('btnWires').classList.contains('active');
+    });
+
+    document.getElementById('btnLid').addEventListener('click', (e) => {
+      lidGroup.visible = !lidGroup.visible;
+      e.target.textContent = 'Top Lid: ' + (lidGroup.visible ? 'ON' : 'OFF');
+      e.target.classList.toggle('active', lidGroup.visible);
+    });
+    let xray = false;
+    document.getElementById('btnXray').addEventListener('click', (e) => {
+      xray = !xray;
+      acrylicMats.forEach(m => m.opacity = xray ? 0.35 : 1.0);
+      e.target.textContent = 'Acrylic X-Ray: ' + (xray ? 'ON' : 'OFF');
+      e.target.classList.toggle('active', xray);
+    });
+    document.getElementById('btnWires').addEventListener('click', (e) => {
+      const on = !e.target.classList.contains('active');
+      e.target.classList.toggle('active', on);
+      e.target.textContent = '3D Wires: ' + (on ? 'ON' : 'OFF');
+      wireGroup.visible = on;
+    });
+    document.getElementById('btnReset').addEventListener('click', () => {
+      camera.position.set(295, 225, 315);
+      controls.target.set(108, 45, -75);
+      controls.update();
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    });
+
+    updateSim(true);
+    let lastTime = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = (now - lastTime) / 1000.0;
+      lastTime = now;
+      if (fanActive) {
+        propGroup.rotation.x += dt * 18.0;
+        airParticles.forEach(p => {
+          p.userData.offset = (p.userData.offset + dt * 0.85) % 1.0;
+          const t = p.userData.offset;
+          const base = motorGroup.position;
+          p.position.set(base.x + 20 + t * 55, base.y + Math.sin(t * 9 + p.id) * 6, base.z + Math.cos(t * 7 + p.id) * 6);
+          p.material.opacity = (1.0 - t) * 0.8;
+        });
+      }
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
